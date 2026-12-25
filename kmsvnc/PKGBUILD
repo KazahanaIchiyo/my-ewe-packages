@@ -1,0 +1,47 @@
+pkgname=kmsvnc
+pkgver=0.0.6
+pkgrel=1
+pkgdesc="A VNC server for DRM/KMS capable GNU/Linux devices."
+arch=('x86_64')
+url="https://github.com/isjerryxiao/kmsvnc"
+license=('GPL-3.0')
+depends=(
+    'musl'
+    'cmake'
+    'libvncserver'
+    'libxkbcommon'
+    'libdrm'
+    'libva'
+    'libuargp'
+)
+makedepends=(
+    'git'
+)
+source=(
+    "git+https://github.com/isjerryxiao/kmsvnc.git#tag=v$pkgver"
+    "fix-pathmax-undeclared-identifier.patch"
+)
+sha256sums=('085c5d2d65f9e52d96d672060ad150532a0ff611e89f7f06818e21ae04d0d299'
+            '37c08b5e00855708fb7406bc1045e74cd684cf06b323e65d698340dbbfe0fd3d')
+
+prepare() {
+    cd $pkgname/
+    patch -Np1 -i ../fix-pathmax-undeclared-identifier.patch
+}
+
+build() {
+    cd $pkgname/
+    mkdir -p build/
+    cd build/
+    cmake -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_EXE_LINKER_FLAGS="-largp" \
+        -DCMAKE_SHARED_LINKER_FLAGS="-largp" \
+        -DCMAKE_MODULE_LINKER_FLAGS="-largp" \
+        ..
+    make
+}
+
+package() {
+    cd $pkgname/build
+    make DESTDIR="$pkgdir" install
+}

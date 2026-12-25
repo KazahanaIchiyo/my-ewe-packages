@@ -1,0 +1,12 @@
+diff --git a/drm_master.c b/drm_master.c
+index dc08586..30f70e5 100644
+--- a/drm_master.c
++++ b/drm_master.c
+@@ -7,6 +7,7 @@
+ #include <unistd.h>
+ #include <dirent.h>
+ #include <stdlib.h>
++#include <limits.h>
+ 
+ #include "drm_master.h"
+ 
