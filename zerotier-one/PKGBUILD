@@ -17,8 +17,8 @@ source=("$pkgname-$pkgver.tar.gz::https://github.com/zerotier/ZeroTierOne/archiv
         'zerotier-one.service')
 sha256sums=('2c607f573c6e38815433af289d364a689a203b18b51125f06c4472014d0657f0'
             'efa31529ed7a4d1dc354ffb7d4427155379dd5ff7f3a9512a32fd3a92cda8b0f'
-            '79d364c1a5316dd6af5fef5634c74f65cfe50432005e7c0764736ea4f3cb6845'
-            'aff240c9e97f04b0383deb62e59822dd382e10d44600f7f196af9e8e0718e1a4')
+            'e89e9f520e06eb5f108b3041bb9c4e5b13871d99e5603e994daf7c88ebbe1211'
+            'c4d0d9569d096687aadab32f513f83ec18721713b93c940ce6d5a65eecb76834')
 
 prepare() {
     cd "${srcdir}/ZeroTierOne-${pkgver}"

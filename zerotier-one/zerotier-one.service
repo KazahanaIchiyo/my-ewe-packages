@@ -1,7 +1,8 @@
 type = process
 command = /usr/bin/zerotier-one
-run-as = zerotier-one
+run-as = root
 working-dir = /var/lib/zerotier-one
 restart = true
 smooth-recovery = true
 waits-for = network.target
+logfile = /var/log/zerotier-one-service.log
