@@ -1,0 +1,57 @@
+pkgname=zerotier-one
+pkgver=1.16.2
+pkgrel=1
+pkgdesc='Creates virtual Ethernet networks of almost unlimited size.'
+arch=('x86_64')
+url='https://www.zerotier.com/'
+license=('MPL-2.0')
+depends=(
+    'musl'
+    'libnatpmp'
+    'miniupnpc'
+    'openssl')
+makedepends=('rust')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/zerotier/ZeroTierOne/archive/refs/tags/$pkgver.tar.gz"
+        'miniupnpc.patch'
+        'zerotier-one.sysusers'
+        'zerotier-one.service')
+sha256sums=('2c607f573c6e38815433af289d364a689a203b18b51125f06c4472014d0657f0'
+            'efa31529ed7a4d1dc354ffb7d4427155379dd5ff7f3a9512a32fd3a92cda8b0f'
+            '79d364c1a5316dd6af5fef5634c74f65cfe50432005e7c0764736ea4f3cb6845'
+            'aff240c9e97f04b0383deb62e59822dd382e10d44600f7f196af9e8e0718e1a4')
+
+prepare() {
+    cd "${srcdir}/ZeroTierOne-${pkgver}"
+
+    # remove bundled miniupnpc code, and build with package headers
+    # also fix for MINIUPNPC_API_VERSION 18
+    rm -rf ext/miniupnpc/
+    patch -Np1 < ../miniupnpc.patch
+
+    sed \
+      -e 's/sbin/bin/' \
+      -e 's/LDFLAGS=/LDFLAGS?=/' \
+      -e 's/RUSTFLAGS=/RUSTFLAGS?=/' \
+      -e 's/cargo build $(RUSTFLAGS)/cargo build --release/' \
+      -i make-linux.mk debian/zerotier-one.service
+}
+
+build() {
+    cd "${srcdir}/ZeroTierOne-${pkgver}"
+    
+    make V=1 AS="clang -c"
+}
+
+check() {
+    cd "${srcdir}/ZeroTierOne-${pkgver}"
+    make selftest
+    ./zerotier-selftest
+}
+
+package() {
+    _dinit_install_services_ zerotier-one.service
+    _install_sysusers_ zerotier-one.sysusers
+    cd "${srcdir}/ZeroTierOne-${pkgver}"
+
+    make DESTDIR="${pkgdir}" install
+}

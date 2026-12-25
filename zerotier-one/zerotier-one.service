@@ -1,0 +1,7 @@
+type = process
+command = /usr/bin/zerotier-one
+run-as = zerotier-one
+working-dir = /var/lib/zerotier-one
+restart = true
+smooth-recovery = true
+waits-for = network.target
