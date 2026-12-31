@@ -1,5 +1,5 @@
 type = process
-command = /usr/bin/mihomo
+command = /usr/bin/mihomo -d /etc/mihomo
 
 restart = true
 restart-delay = 5
