@@ -1,0 +1,7 @@
+type = process
+command = /usr/bin/mihomo
+
+restart = true
+restart-delay = 5
+
+waits-for = network.target

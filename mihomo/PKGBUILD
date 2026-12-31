@@ -1,0 +1,39 @@
+pkgname=mihomo
+pkgver=1.19.36
+pkgrel=1
+pkgdesc="Mihomo Kernel by MetaCubeX, formerly known as Clash.Meta"
+arch=("x86_64")
+url="https://github.com/MetaCubeX/mihomo"
+license=("GPL3")
+depends=('musl' 'clash-geoip')
+makedepends=('go')
+conflicts=('clash-meta')
+provides=('clash-meta')
+backup=('etc/mihomo/config.yaml')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+        "${pkgname}.service")
+sha256sums=('5aa7833cb1aa17b39131f6423da2c87180d7a7e18a556634b3339b809b00122a')
+
+build(){
+    cd "${srcdir}"/mihomo-${pkgver}
+    BUILDTIME=$(date -u '+%Y-%m-%d %H:%M:%S')
+    GOOS=linux go build \
+    -trimpath \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-linkmode external -extldflags \"${LDFLAGS}\" \
+    -X \"github.com/metacubex/mihomo/constant.Version=${pkgver}\" \
+    -X \"github.com/metacubex/mihomo/constant.BuildTime=${BUILDTIME}\" \
+    " \
+    -tags with_gvisor -o ${pkgname}-${pkgver}
+}
+package() {
+    cd "${srcdir}"/mihomo-${pkgver}
+    install -Dm755 "${pkgname}-${pkgver}" "${pkgdir}/usr/bin/${pkgname}"
+    cd $srcdir
+    _dinit_install_services_ "${pkgname}.service"
+    ln -sf /etc/clash/Country.mmdb ${pkgdir}/etc/${pkgname}/Country.mmdb
+    # Compability with applications executing /usr/bin/clash-meta
+    ln -sf /usr/bin/mihomo ${pkgdir}/usr/bin/clash-meta
+}
