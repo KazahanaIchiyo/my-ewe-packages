@@ -1,0 +1,38 @@
+pkgname=distrobox
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="Use any linux distribution inside your terminal."
+url="https://distrobox.it"
+arch=('x86_64')
+license=('GPL-3.0-only')
+depends=('bash' 'hicolor-icon-theme' 'podman')
+makedepends=('git' 'go')
+checkdepends=('dash')
+source=("git+https://github.com/89luca89/distrobox.git#tag=${pkgver}"
+        'drop_test_sudo.patch'
+        'fix-cgo-enabled.patch')
+sha256sums=('4db2494b9fc3a4ee1e0c878cfdf6469245d859344914eca3b63c65b0ea5f145f'
+            '92cd421b86fb0af5b9efdb06e9330000cbde9cfc959cdccfa70f50b3bfcf4df0'
+            'f0456adfcaffa7259deccc6f1bfe908f09e358d170e4f2f478900360241c6987')
+
+prepare() {
+    cd "${pkgname}"
+    # Drop test requiring sudo
+    patch -Np1 -i "${srcdir}/drop_test_sudo.patch"
+    patch -Np1 -i "${srcdir}/fix-cgo-enabled.patch"
+}
+
+build() {
+    cd "${pkgname}"
+    make build
+}
+
+check() {
+    cd "${pkgname}"
+    make test
+}
+
+package() {
+    cd "${pkgname}"
+    make PREFIX=/usr DESTDIR="${pkgdir}" install
+}

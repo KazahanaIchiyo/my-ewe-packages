@@ -1,0 +1,11 @@
+diff --git a/Makefile b/Makefile
+index 29bfe12a..d674ad62 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,5 +1,5 @@
+ GOOS ?= $(shell go env GOOS)
+-GO_BUILD_ENV := CGO_ENABLED=0 GOOS=$(GOOS)
++GO_BUILD_ENV := GOOS=$(GOOS)
+ VERSION ?= $(shell git describe --tags --always 2>/dev/null || echo "dev")
+ LDFLAGS := -ldflags "-X github.com/89luca89/distrobox/pkg/version.Version=$(VERSION)"
+ 
